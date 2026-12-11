@@ -120,3 +120,7 @@ User feedback on the first prototype:
 - Gate placement didn't make sense: e.g. level 4 only allowed frost bolts because a bottom funnel hid the other gates. → Rule: where you pour must decide the final colour; the last shelf always has exits of different elements. A route-checker tool (tools/routes.mjs, tools/search.mjs) drops a test bead from every flask position and verifies the colour mix.
 - Ads have earth and background, not a huge empty space with gates. → Boards are now earth cross-sections (textured soil, pebbles, crystals) carved into tunnels/chambers; gates sit in openings of earth shelves.
 - Gate placement must be much less even, more heterogeneous. → Shelves have random tilts, piece heights, opening widths; boards are generated from seeds and the best seeds are chosen by the route checker.
+
+## 2026-12-11: prototype feedback #3
+- User: gates were slightly narrower than their earth opening in places, so balls got stuck; make gates extend into the ground.
+- Decision: shelf gates now span the full opening plus 10 px into the earth on each side, at a height where both sides are solid; the stone posts are gone. Seeds re-picked and HP re-tuned for the new boards.

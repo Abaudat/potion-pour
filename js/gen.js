@@ -65,35 +65,35 @@ export function generate(spec) {
     const pieceOff = [];
     const tilt = rand(-0.14, 0.14);
     for (let j = 0; j <= k; j++) pieceOff.push(rand(-16, 16));
+    const pcs = [];
     for (let j = 0; j <= k; j++) {
       const pw = pieces[j];
       const x0 = x, x1 = x + pw;
       const yo = ys + pieceOff[j] + tilt * ((x0 + x1) / 2 - W / 2);
       const t = th * rand(0.8, 1.25);
-      // top edge slopes down towards openings (funnels), bottom edge bumpy
-      const poly = [];
-      // tent-shaped top so drops slide into the openings (never rest on a shelf)
+      // tent-shaped top so drops slide into the openings (never rest on a shelf), bumpy bottom
       const peakH = Math.min(pw * 0.42, 34) + rand(0, 6);
       const px = x0 + pw * rand(0.3, 0.7);
       const yTop = yo - t / 2;
-      poly.push([x0, yTop + (j > 0 ? 6 : -peakH)]);
-      poly.push([px, yTop - peakH]);
-      poly.push([x1, yTop + (j < k ? 6 : -peakH)]);
-      poly.push([x1 - rand(0, 4), yo + t / 2 + rand(-4, 6)]);
-      if (pw > 60) poly.push([x0 + pw * 0.5, yo + t / 2 + rand(2, 12)]);
-      poly.push([x0 + rand(0, 4), yo + t / 2 + rand(-4, 6)]);
-      if (last) { poly.splice(poly.length - 3, 3, [x1, BH + 2], [x0, BH + 2]); }
+      const lTop = yTop + (j > 0 ? 6 : -peakH), rTop = yTop + (j < k ? 6 : -peakH);
+      const rBot = yo + t / 2 + rand(-4, 6), lBot = yo + t / 2 + rand(-4, 6);
+      const poly = [[x0, lTop], [px, yTop - peakH], [x1, rTop], [x1, last ? BH + 2 : rBot]];
+      if (!last && pw > 60) poly.push([x0 + pw * 0.5, yo + t / 2 + rand(2, 12)]);
+      poly.push([x0, last ? BH + 2 : lBot]);
       rocks.push(poly);
-      x = x1;
-      if (j < k) {
-        const ow = widths[j];
-        const yNext = ys + pieceOff[j + 1] + tilt * (x1 + ow + pieces[j + 1] / 2 - W / 2);
-        const gy = (yo + yNext) / 2 - 2 + rand(-3, 3);
-        const el = els[j];
-        if (j === lockIdx) gates.push([x + ow / 2, gy, ow - 8, spec.lock.el || el, spec.lock.m, { lock: spec.lock.hits }]);
-        else if (!(spec.gaps && r() < spec.gaps)) gates.push([x + ow / 2, gy, ow - 8, el, Math.max(2, multAt(si)), {}]);
-        x += ow;
-      }
+      pcs.push({ x0, x1, lTop, rTop, lBot: last ? BH : lBot, rBot: last ? BH : rBot });
+      x = x1 + (j < k ? widths[j] : 0);
+    }
+    // gates span each opening and sink into the earth on both sides, at a height where both sides are solid
+    const EMBED = 10;
+    for (let j = 0; j < k; j++) {
+      const a = pcs[j], b = pcs[j + 1];
+      const ow = b.x0 - a.x1;
+      const top = Math.max(a.rTop, b.lTop) + 8, bot = Math.min(a.rBot, b.lBot) - 8;
+      const gy = top <= bot ? top + (bot - top) * rand(0.25, 0.6) : (Math.max(a.rTop, b.lTop) + Math.min(a.rBot, b.lBot)) / 2;
+      const cx = (a.x1 + b.x0) / 2, gw = ow + EMBED * 2;
+      if (j === lockIdx) gates.push([cx, gy, gw, spec.lock.el || els[j], spec.lock.m, { lock: spec.lock.hits, posts: false }]);
+      else if (!(spec.gaps && r() < spec.gaps)) gates.push([cx, gy, gw, els[j], Math.max(2, multAt(si)), { posts: false }]);
     }
   });
 
