@@ -112,23 +112,28 @@ export class Game {
     this.hint = index === 0 ? 1 : 0;
     this.zoom = 1;
 
-    // gates from rows + standalone moving gates
+    // gates: [x, y, w, el, m, { lock, move: [x0, x1, period, phase], posts }]
     this.gates = [];
     this.posts = [];
-    for (const row of level.rows || []) {
-      let x = 0;
-      row.segs.forEach((sg, k) => {
-        const [w, el, m, opt = {}] = sg;
-        if (el) this.addGate({ x: x + w / 2, y: row.y, w: w - 8, el, m, lock: opt.lock });
-        if (k > 0) this.posts.push({ x, y: row.y });
-        x += w;
-      });
+    for (const [x, y, w, el, m, opt = {}] of level.gates || []) {
+      if (opt.move) {
+        const [x0, x1, period, phase = 0] = opt.move;
+        this.addGate({ x, y, w, el, m, x0, x1, period, phase });
+      } else {
+        this.addGate({ x, y, w, el, m, lock: opt.lock });
+        if (opt.posts !== false) { this.posts.push({ x: x - w / 2 - 4, y }); this.posts.push({ x: x + w / 2 + 4, y }); }
+      }
     }
-    for (const mg of level.movers || []) this.addGate({ ...mg, x: (mg.x0 + mg.x1) / 2, w: mg.w });
-
+    this.rocks = level.rocks || [];
+    const rockEdges = [];
+    for (const poly of this.rocks) for (let i = 0; i < poly.length; i++) {
+      const a = poly[i], b = poly[(i + 1) % poly.length];
+      rockEdges.push({ s: [a[0], a[1], b[0], b[1]], kind: "rock" });
+    }
     this.walls = (level.walls || []).map((w) => ({ s: w, kind: "wall" }))
       .concat((level.pads || []).map((w) => ({ s: w, kind: "pad", flash: 0 })))
-      .concat(this.posts.map((p) => ({ s: [p.x, p.y - 15, p.x, p.y + 15], kind: "post" })));
+      .concat(this.posts.map((p) => ({ s: [p.x, p.y - 13, p.x, p.y + 13], kind: "post" })))
+      .concat(rockEdges);
     this.pegs = (level.pegs || []).map(([x, y, r = 5]) => ({ x, y, r, flash: 0 }));
     this.spinners = (level.spinners || []).map((s) => ({ ...s, a: s.a || 0 }));
 
@@ -234,7 +239,8 @@ export class Game {
       d.life += dt;
       const sp = Math.abs(d.vx) + Math.abs(d.vy);
       d.still = sp < 22 ? d.still + dt : 0;
-      if (d.still > 2.2 || d.life > 25) { d.dead = true; this.burst(d.x, d.y + BOARD_Y, d.el, 3, false); }
+      if (d.still > 0.35) { d.vx += (Math.random() < 0.5 ? -1 : 1) * (60 + d.still * 80); d.vy -= 30; }
+      if (d.still > 3 || d.life > 25) { d.dead = true; this.burst(d.x, d.y + BOARD_Y, d.el, 3, false); }
     }
     this.drops = this.drops.filter((d) => !d.dead);
     if (this.drops.length) sfx.plink(this.drops.length);
@@ -331,7 +337,7 @@ export class Game {
       for (const w of this.walls) {
         const [x1, y1, x2, y2] = w.s;
         const [cx, cy] = segClosest(d.x, d.y, x1, y1, x2, y2);
-        const dx = d.x - cx, dy = d.y - cy, r = R + (w.kind === "post" ? 4 : 3);
+        const dx = d.x - cx, dy = d.y - cy, r = R + (w.kind === "post" ? 4 : w.kind === "rock" ? 1 : 3);
         const d2 = dx * dx + dy * dy;
         if (d2 < r * r) {
           const dist = Math.sqrt(d2) || 1, nx = dx / dist, ny = dy / dist;
@@ -449,7 +455,7 @@ export class Game {
     if (this.fireAcc < 0.03) return;
     this.fireAcc = 0;
     for (const el of ["none", ...ELEMENTS]) {
-      for (let k = 0; k < 5; k++) {
+      for (let k = 0; k < 3; k++) {
         const amount = this.queue[el];
         if (amount <= 0) break;
         const target = this.pickTarget();
@@ -458,7 +464,7 @@ export class Game {
         const mult = damageMult(el === "none" ? null : el, eEl);
         // send just enough to finish the target, capped to a chunk of the queue
         const need = Math.max(1, Math.ceil((target.hp + target.shield - target.pending) / mult));
-        const chunk = Math.max(1, Math.ceil(amount / 8));
+        const chunk = Math.max(1, Math.ceil(amount / 5));
         const take = Math.min(amount, need, chunk);
         this.queue[el] -= take;
         target.pending += take * mult;
@@ -568,7 +574,7 @@ export class Game {
   debris(x, y) {
     for (let i = 0; i < 5; i++) {
       const a = Math.random() * Math.PI * 2, s = 30 + Math.random() * 90;
-      this.fx.push({ lane: false, x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 60, life: 0.6, t: 0, size: 2 + Math.random() * 3, color: Math.random() < 0.5 ? "#C9A0FF" : "#7A60C0", grav: true, solid: true });
+      this.fx.push({ lane: false, x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 60, life: 0.6, t: 0, size: 2 + Math.random() * 3, color: Math.random() < 0.5 ? "#E0A870" : "#8A5A3A", grav: true, solid: true });
     }
   }
   addText(x, y, s, el, mult) {
@@ -623,7 +629,7 @@ export class Game {
         ctx.globalAlpha = k * 0.35;
         ctx.drawImage(glow(b.el, 24), x - s * k, y - s * k, s * 2 * k, s * 2 * k);
       }
-      ctx.globalAlpha = 0.85;
+      ctx.globalAlpha = 0.6;
       ctx.drawImage(glow(b.el, 24), b.x - s, b.y - s, s * 2, s * 2);
     }
     ctx.globalCompositeOperation = "source-over";
@@ -661,6 +667,8 @@ export class Game {
   }
 
   renderBoard(ctx) {
+    if (!this.staticLayer) this.staticLayer = makeStaticLayer(this.rocks);
+    ctx.drawImage(this.staticLayer, 0, 0, W, BOARD_H);
     if (this.hasDig) {
       if (this.digDirty) this.redrawDig();
       ctx.drawImage(this.digCanvas, 0, 0, W, BOARD_H);
@@ -673,7 +681,7 @@ export class Game {
     }
     for (const w of this.walls) {
       const [x1, y1, x2, y2] = w.s;
-      if (w.kind === "post") continue;
+      if (w.kind === "post" || w.kind === "rock") continue;
       ctx.lineCap = "round";
       ctx.strokeStyle = "#0E0A24"; ctx.lineWidth = 12;
       ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
@@ -755,13 +763,14 @@ export class Game {
       const x = cx * CELL, y = cy * CELL;
       const seed = ((cx * 73856093) ^ (cy * 19349663)) & 255;
       const k = hp / this.cellMax;
-      c.fillStyle = k >= 1 ? (seed & 1 ? "#9C86E0" : "#9480D8") : "#7462B8";
+      c.fillStyle = k >= 1 ? (seed & 1 ? "#C08A5C" : "#B8825A") : "#9A6A48";
       c.fillRect(x, y, CELL, CELL);
-      if (!at(cx, cy - 1)) { c.fillStyle = "#D8CCFF"; c.fillRect(x, y, CELL, 3); }
-      if (!at(cx, cy + 1)) { c.fillStyle = "#4A3A88"; c.fillRect(x, y + CELL - 3, CELL, 3); }
+      if (!at(cx, cy - 1)) { c.fillStyle = "#E8B880"; c.fillRect(x, y, CELL, 3); }
+      if (!at(cx, cy + 1)) { c.fillStyle = "#6A4430"; c.fillRect(x, y + CELL - 3, CELL, 3); }
       if (!at(cx - 1, cy)) { c.fillStyle = "rgba(255,255,255,.25)"; c.fillRect(x, y, 2, CELL); }
       if (!at(cx + 1, cy)) { c.fillStyle = "rgba(30,20,60,.4)"; c.fillRect(x + CELL - 2, y, 2, CELL); }
-      if (seed % 5 === 0) { c.fillStyle = "rgba(255,255,255,.18)"; c.fillRect(x + 3, y + 4, 3, 2); }
+      if (seed % 5 === 0) { c.fillStyle = "#7A4E36"; c.fillRect(x + 3, y + 4, 3, 2); }
+      if (seed % 7 === 1) { c.fillStyle = "#E8C090"; c.fillRect(x + 7, y + 7, 2, 2); }
       if (k < 1) { c.strokeStyle = "#2A1E50"; c.lineWidth = 1; c.beginPath(); c.moveTo(x + 2, y + 3); c.lineTo(x + 6, y + 7); c.lineTo(x + 10, y + 5); c.stroke(); }
     }
     this.digDirty = false;
@@ -791,10 +800,11 @@ export class Game {
       ctx.strokeStyle = "#FFC93C"; ctx.lineWidth = 2.5; ctx.stroke();
       ctx.fillStyle = "#0E0A24"; rr(ctx, -8, -5, 16, 13, 3); ctx.fill();
       ctx.fillStyle = "#FFC93C"; rr(ctx, -6.5, -3.5, 13, 10, 2); ctx.fill();
-      ctx.fillStyle = "#0E0A24"; ctx.font = "9px 'Lilita One', sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-      ctx.fillText(String(gt.lock - gt.hits), 0, 1.6);
+      const left = String(gt.lock - gt.hits);
+      ctx.fillStyle = "#0E0A24"; ctx.font = `${left.length > 2 ? 6.5 : 9}px 'Lilita One', sans-serif`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText(left, 0, 1.6);
       ctx.restore();
-      this.gateLabel(ctx, gt.x + 8, gt.y, "×" + gt.m, col.core, 19, gt.el);
+      this.gateLabel(ctx, gt.x + 8, gt.y, "×" + gt.m, col.core, 19, gt.el, gt.w - 40);
       return;
     }
     // glow
@@ -826,15 +836,19 @@ export class Game {
     for (let i = x + 8; i < x + w - 6; i += 14) { ctx.beginPath(); ctx.arc(i, y + h - 4, 1.2, 0, 7); ctx.fill(); }
     ctx.globalAlpha = 1;
     ctx.restore();
-    this.gateLabel(ctx, gt.x, gt.y, "×" + gt.m, "#FFFFFF", gt.m >= 10 ? 20 : 18, gt.el);
+    this.gateLabel(ctx, gt.x, gt.y, "×" + gt.m, "#FFFFFF", gt.m >= 10 ? 20 : 18, gt.el, gt.w - 6);
   }
 
-  gateLabel(ctx, cx, cy, s, fill, size, el) {
+  gateLabel(ctx, cx, cy, s, fill, size, el, avail = 999) {
     ctx.font = `${size}px 'Lilita One', sans-serif`;
     ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.lineJoin = "round";
-    const tw = ctx.measureText(s).width;
-    const ix = cx - tw / 2 - 7;
-    drawRune(ctx, ix, cy + 0.5, 5.5, el);
+    let tw = ctx.measureText(s).width;
+    if (tw + 20 > avail) {
+      size = Math.max(13, size - 3); ctx.font = `${size}px 'Lilita One', sans-serif`; tw = ctx.measureText(s).width;
+    }
+    const rr2 = tw + 20 <= avail ? 5.5 : 4.6;
+    drawRune(ctx, cx - tw / 2 - rr2 - 1.5, cy + 0.5, rr2, el);
+    if (rr2 < 5) cx += 3;
     ctx.lineWidth = 4.5; ctx.strokeStyle = "#0E0A24";
     ctx.strokeText(s, cx + 4, cy + 1.5);
     ctx.fillStyle = fill; ctx.fillText(s, cx + 4, cy + 1.5);
@@ -983,4 +997,105 @@ export function drawRune(ctx, x, y, r, el) {
     ctx.beginPath(); ctx.moveTo(k * 0.35, -k); ctx.lineTo(-k * 0.4, k * 0.1); ctx.lineTo(k * 0.25, k * 0.1); ctx.lineTo(-k * 0.3, k); ctx.stroke();
   }
   ctx.restore();
+}
+
+
+// ---------- earth & cave rendering ----------
+function earthPattern(c) {
+  const p = document.createElement("canvas");
+  p.width = p.height = 96;
+  const x = p.getContext("2d");
+  x.fillStyle = "#7A4A36"; x.fillRect(0, 0, 96, 96);
+  let seed = 7;
+  const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  // strata blotches
+  for (let i = 0; i < 40; i++) {
+    x.fillStyle = rnd() < 0.5 ? "rgba(140,88,60,.55)" : "rgba(96,56,40,.5)";
+    x.beginPath(); x.ellipse(rnd() * 96, rnd() * 96, 6 + rnd() * 14, 3 + rnd() * 5, 0, 0, 7); x.fill();
+  }
+  // pebbles
+  for (let i = 0; i < 18; i++) {
+    const px = rnd() * 96, py = rnd() * 96, r = 1.5 + rnd() * 3.5;
+    x.fillStyle = "#4E2E24"; x.beginPath(); x.ellipse(px, py + 0.8, r + 0.8, r * 0.8 + 0.8, 0, 0, 7); x.fill();
+    x.fillStyle = rnd() < 0.5 ? "#A8785A" : "#93644A"; x.beginPath(); x.ellipse(px, py, r, r * 0.8, 0, 0, 7); x.fill();
+    x.fillStyle = "rgba(255,230,200,.35)"; x.beginPath(); x.arc(px - r * 0.3, py - r * 0.3, r * 0.35, 0, 7); x.fill();
+  }
+  return c.createPattern(p, "repeat");
+}
+
+function caveBack(c) {
+  const g = c.createLinearGradient(0, 0, 0, BOARD_H);
+  g.addColorStop(0, "#3A2230"); g.addColorStop(1, "#24141E");
+  c.fillStyle = g; c.fillRect(0, 0, W, BOARD_H);
+  let seed = 3;
+  const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  for (let i = 0; i < 70; i++) {
+    c.fillStyle = `rgba(${rnd() < 0.5 ? "90,50,70" : "20,10,16"},${0.25 + rnd() * 0.25})`;
+    c.beginPath(); c.ellipse(rnd() * W, rnd() * BOARD_H, 8 + rnd() * 26, 4 + rnd() * 10, rnd() * 3, 0, 7); c.fill();
+  }
+  const v = c.createRadialGradient(W / 2, BOARD_H / 2, 60, W / 2, BOARD_H / 2, 320);
+  v.addColorStop(0, "rgba(0,0,0,0)"); v.addColorStop(1, "rgba(10,4,10,.55)");
+  c.fillStyle = v; c.fillRect(0, 0, W, BOARD_H);
+}
+
+function polyPath(c, poly) {
+  c.beginPath();
+  poly.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y)));
+  c.closePath();
+}
+
+function makeStaticLayer(rocks) {
+  const cv = document.createElement("canvas");
+  cv.width = W * 2; cv.height = BOARD_H * 2;
+  const c = cv.getContext("2d");
+  c.scale(2, 2);
+  caveBack(c);
+  const pat = earthPattern(c);
+  // shadow cast into the cave
+  for (const poly of rocks) {
+    c.save(); c.translate(0, 5); polyPath(c, poly); c.fillStyle = "rgba(10,4,10,.45)"; c.fill(); c.restore();
+  }
+  c.lineJoin = "round";
+  for (const poly of rocks) { polyPath(c, poly); c.lineWidth = 7; c.strokeStyle = "#24141C"; c.stroke(); }
+  for (const poly of rocks) { polyPath(c, poly); c.fillStyle = pat; c.fill(); }
+  // lit rims on upward-facing edges, darker lips underneath
+  for (const poly of rocks) {
+    let area = 0;
+    for (let i = 0; i < poly.length; i++) { const a = poly[i], b = poly[(i + 1) % poly.length]; area += a[0] * b[1] - b[0] * a[1]; }
+    const sgn = area > 0 ? 1 : -1;
+    c.save(); polyPath(c, poly); c.clip();
+    for (let i = 0; i < poly.length; i++) {
+      const a = poly[i], b = poly[(i + 1) % poly.length];
+      const len = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+      const nx = (sgn * (b[1] - a[1])) / len, ny = (-sgn * (b[0] - a[0])) / len; // outward normal
+      const ox = -nx * 3, oy = -ny * 3;
+      if (ny < -0.35) {
+        c.strokeStyle = "#C8925E"; c.lineWidth = 6;
+        c.beginPath(); c.moveTo(a[0] + ox * 0.6, a[1] + oy * 0.6); c.lineTo(b[0] + ox * 0.6, b[1] + oy * 0.6); c.stroke();
+        c.strokeStyle = "#F0C890"; c.lineWidth = 2;
+        c.beginPath(); c.moveTo(a[0] + ox * 0.3, a[1] + oy * 0.3); c.lineTo(b[0] + ox * 0.3, b[1] + oy * 0.3); c.stroke();
+      } else if (ny > 0.35) {
+        c.strokeStyle = "#4A2A20"; c.lineWidth = 7;
+        c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); c.stroke();
+      }
+    }
+    // embedded glowing crystals
+    let seed = Math.round(Math.abs(area)) % 1000 + 11;
+    const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+    const xs = poly.map((p) => p[0]), ys = poly.map((p) => p[1]);
+    const bx = Math.min(...xs), by = Math.min(...ys), bw = Math.max(...xs) - bx, bh = Math.max(...ys) - by;
+    const n = Math.min(4, Math.floor((bw * bh) / 3000));
+    for (let k = 0; k < n; k++) {
+      const px = bx + rnd() * bw, py = by + rnd() * bh;
+      if (!c.isPointInPath(px, py)) continue;
+      const cols = [["#9CF6FF", "#3FB8F5"], ["#E0B0FF", "#A86BFF"], ["#FFD08A", "#FF8A3C"]][k % 3];
+      c.save(); c.translate(px, py); c.rotate(rnd() - 0.5);
+      c.fillStyle = "#24141C"; c.beginPath(); c.moveTo(0, -8); c.lineTo(4.5, 0); c.lineTo(0, 6); c.lineTo(-4.5, 0); c.closePath(); c.fill();
+      c.fillStyle = cols[1]; c.beginPath(); c.moveTo(0, -6.5); c.lineTo(3, 0); c.lineTo(0, 4.5); c.lineTo(-3, 0); c.closePath(); c.fill();
+      c.fillStyle = cols[0]; c.beginPath(); c.moveTo(0, -6); c.lineTo(1.5, -1); c.lineTo(-1.5, 0); c.closePath(); c.fill();
+      c.restore();
+    }
+    c.restore();
+  }
+  return cv;
 }

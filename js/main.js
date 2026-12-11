@@ -29,6 +29,12 @@ async function boot() {
   window.addEventListener("resize", resize);
   syncMute();
   bindUI();
+  const prm = new URLSearchParams(location.search);
+  if (prm.has("level")) {
+    const n = Math.max(1, Math.min(LEVELS.length, +prm.get("level"))) - 1;
+    openIntro(n);
+    if (prm.has("preview")) { paused = true; show(null); } else startLevel();
+  }
   requestAnimationFrame(loop);
 }
 

@@ -37,14 +37,18 @@ Cup Heroes-style gate multiplication with an elemental twist: gates are coloured
 - Tap (mobile) or click / Space (desktop): pour one drop. There are no other inputs during play.
 
 ## Board elements
-Boards are dense: every level fills the space between the flask and the cauldron with gate rows, ramps, dividers, pegs and mechanisms.
+Boards are dense and earthy: the board is a cross-section of earth carved into tunnels and chambers, with textured soil, pebbles and embedded glowing crystals. Drops only travel through the carved space; there is no large empty area.
+
+- Earth shelves cross the board at uneven heights and angles. Their tops slope into openings, and each opening is spanned by a gate set on stone posts, so gates have varied widths, heights and offsets rather than a regular grid.
+- Routing is a real choice: the colour a drop ends with depends on where it is poured. Every level's last shelf has exits with different elements, and no funnel forces a single colour.
+- Drops never rest: a drop that stops moving is nudged loose.
 
 | Element | Behaviour |
 |---|---|
-| Gate row | A full-width row split into gate segments by stone posts. Every segment has an element colour and a multiplier, so every drop that falls through the row passes one gate. |
-| Moving gate | A gate sliding back and forth on a rail across an otherwise open row. |
+| Gate | Spans an opening in an earth shelf, between stone posts. Has an element colour and a multiplier. |
+| Moving gate | A gate sliding back and forth on a rail across a chamber. |
 | Locked gate | A high-multiplier gate (×6 to ×20) that is solid while locked. Each drop that hits it counts down its lock; at zero it opens permanently. Locked gates sit where drops naturally land, so they are the big payoff of the level. |
-| Wall / ramp / divider | Static solid geometry that deflects and channels drops. |
+| Earth | Solid shelves, walls and islands that channel drops. |
 | Dig stone | Crumbling stone cells. Each drop touching a cell chips it; cells break after a set number of hits. |
 | Spinner | Rotating paddle that bats drops. |
 | Peg / bounce pad | Plinko pegs scatter drops; bounce pads fling them back up. |
@@ -67,7 +71,7 @@ Each enemy has one fixed element, except the Prism Knight.
 
 | Level | Introduces |
 |---|---|
-| 1 | Gate rows, ramps, pegs |
+| 1 | Gates, earth shelves |
 | 2 | Moving gates |
 | 3 | Dig stone |
 | 4 | Spinners |

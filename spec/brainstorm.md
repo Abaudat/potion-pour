@@ -115,3 +115,8 @@ User feedback on the first prototype:
 - Locked gates must be a big payoff (they could be ignored) and the gate itself is the lock (no crystal) → locked gates are high multipliers (×6–×20), solid until hit N times, placed where drops land.
 - All enemies spawn at the start but move slower, so a big jackpot kills a crowd (dopamine) → packed formation of 18–40 enemies, slow march; bolts spread over the crowd (closest enemy not already doomed).
 - Also added drop-drop collisions so streams pile up like the ads.
+
+## 2026-12-11 (prototype feedback #2)
+- Gate placement didn't make sense: e.g. level 4 only allowed frost bolts because a bottom funnel hid the other gates. → Rule: where you pour must decide the final colour; the last shelf always has exits of different elements. A route-checker tool (tools/routes.mjs, tools/search.mjs) drops a test bead from every flask position and verifies the colour mix.
+- Ads have earth and background, not a huge empty space with gates. → Boards are now earth cross-sections (textured soil, pebbles, crystals) carved into tunnels/chambers; gates sit in openings of earth shelves.
+- Gate placement must be much less even, more heterogeneous. → Shelves have random tilts, piece heights, opening widths; boards are generated from seeds and the best seeds are chosen by the route checker.

@@ -30,9 +30,10 @@ function score(L, i) {
 }
 
 const out = [];
-for (let i = 0; i < LEVELS.length; i++) {
-  let lo = 0.05, hi = 20;
-  for (let k = 0; k < 12; k++) {
+const only = process.argv[2] ? [+process.argv[2] - 1] : LEVELS.map((_, i) => i);
+for (const i of only) {
+  let lo = 0.02, hi = 40;
+  for (let k = 0; k < 10; k++) {
     const mid = Math.sqrt(lo * hi);
     const s = score({ ...LEVELS[i], hpScale: mid }, i);
     if (s.wins >= 3 && s.left >= 0.45) lo = mid; else hi = mid;
