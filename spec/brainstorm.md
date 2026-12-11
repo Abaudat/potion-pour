@@ -100,3 +100,8 @@ Elevator pitch, hook statement, sound, level-by-level detail, tuning numbers.
 - SFX: glassy plink per drop (pitch rises as a stream multiplies), chunky gate whoosh-bonk, per-element sizzle/crackle/zap on hit, heavier crunch + shake on weakness hit, tally sound for stars.
 - Music: one looping upbeat playful track (pizzicato/marimba/light drums) + an intense boss variant.
 - Procedural / Web Audio to start; mute button.
+
+## 2026-12-11 (art pass)
+- First Ember Imp built from Blender primitives was rejected by the user as "way too simple and round". Direction given: find references / existing models and start from them instead of from scratch.
+- Approach adopted: CC0 (and a few CC-BY) base models from Poly Pizza (mostly Quaternius), restyled in Blender with our palette, a 3-step toon ramp, rim light and ink outline, rendered to sprites. User: "much better".
+- Wizard: several bases tried (Quaternius Wizard, Animated Wizard, Wizard Gnome, Grey Wizard). User picked Grey Wizard, then decided to **remove the wizard from the game entirely**: the cauldron is the defended object and fires the bolts; enemies walk to the cauldron.

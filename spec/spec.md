@@ -15,7 +15,7 @@ Cup Heroes-style gate multiplication with an elemental twist: gates are coloured
 - Languages: English, Spanish, French, Japanese, Simplified Chinese, Traditional Chinese.
 
 ## Screen layout (portrait)
-- **Top ~35%: battle lane**, side view. Wizard and cauldron on the left; enemies walk in from the right.
+- **Top ~35%: battle lane**, side view. The cauldron stands on the left; enemies walk in from the right. There is no player character: the cauldron fires the bolts and is what the enemies attack.
 - **Bottom ~65%: board.** The flask swings along the top edge; the cauldron mouth spans the bottom edge.
 
 ## Core loop
@@ -26,9 +26,9 @@ Cup Heroes-style gate multiplication with an elemental twist: gates are coloured
 - Each drop that reaches the cauldron is fired as a **bolt** of its colour at the **closest enemy**.
 - **Damage:** 1 per bolt. Weakness ×2, resistance ×0.5, neutral ×1.
 - **Element triangle:** Fire beats Frost, Frost beats Storm, Storm beats Fire.
-- Enemies walk towards the wizard at a constant speed that depends on their type.
+- Enemies walk towards the cauldron at a constant speed that depends on their type.
 - **Win:** all enemies of the wave are defeated.
-- **Lose:** an enemy reaches the wizard, or the flask is empty, no drops remain on the board and enemies remain.
+- **Lose:** an enemy reaches the cauldron, or the flask is empty, no drops remain on the board and enemies remain.
 - **Stars:** 1 for a win; 2 with ≥25% of the drops left in the flask; 3 with ≥50% left.
 
 ## Controls
