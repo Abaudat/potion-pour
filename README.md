@@ -30,18 +30,20 @@ Your flask holds a limited number of drops: win with drops to spare to earn ⭐�
 
 ## 🗺️ 15 levels, 3 acts, 3 bosses
 
-| Act | Boards | Foes |
-|---|---|---|
-| **I — The Ember Road** | Classic gates, moving gates | Ember Imps, Frost Golems, Spark Wisps · **Boss: Giant Frost Golem** |
-| **II — The Crumbling Crypt** | Dig through crumbling stone, spinners, crystal-locked gates | + Magma Brutes, shielded Ice Wraiths · **Boss: Giant Magma Brute** |
-| **III — The Storm Peak** | Conveyors, peg fields, everything at once | + element-shifting Prism Knights · **Final boss: Thunder Ogre** |
+| Act | Foes |
+|---|---|
+| **I — The Ember Road** | Hordes of Ember Imps, Frost Golems, Spark Wisps · **Boss: Giant Frost Golem** |
+| **II — The Crumbling Crypt** | + Magma Brutes, shielded Ice Wraiths, element-shifting Prism Knights · **Boss: Giant Magma Brute** |
+| **III — The Storm Peak** | Everything, with ×10 gates · **Final boss: Thunder Ogre** |
+
+Every board is packed: full rows of runic gates, moving gates, crumbling stone to dig through, spinners, pegs, bounce pads, and **locked jackpot gates** (×10, ×15, ×20) that you smash open with your drops.
 
 <div align="center"><img src="docs/cast.png" width="640" alt="The cast"></div>
 
 ## 🛠️ Under the hood
 
 - Vanilla JavaScript + Canvas 2D, no build step, no dependencies.
-- Custom drop physics (walls, pegs, bounce pads, spinners, conveyors, erodable dig cells) with weight-merging to keep thousands of drops smooth.
+- Custom drop physics (colliding drops, walls, pegs, bounce pads, spinners, erodable dig cells) with weight-merging to keep thousands of drops smooth.
 - Procedural Web Audio sound effects and music.
 - Sprites rendered in **Blender** from CC0 / CC-BY base models, restyled with a toon ramp + ink outline pipeline (`art/`). See [`art/source/CREDITS.md`](art/source/CREDITS.md).
 - Headless balance tools: `node tools/sim.mjs` (bot playthroughs) and `node tools/tune.mjs` (auto-tunes enemy HP per level).
