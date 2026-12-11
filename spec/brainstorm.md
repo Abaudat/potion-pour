@@ -87,3 +87,16 @@ Elevator pitch, hook vs. references, the concrete loop (how exactly drops turn i
 
 ### Still open
 Elevator pitch, hook statement, sound, level-by-level detail, tuning numbers.
+
+### Elevator pitch (chosen: option 1)
+"One drop of potion. Fifty bolts of lightning. Time your pour through runic gates to multiply and colour your magic, and match the right element before the horde reaches your tower."
+- Rejected drafts: "Your flask is your spellbook…", "Pour, multiply, obliterate…".
+
+### Hook
+- First draft ("the pour IS the fight", aiming = target selection, no grind) rejected by the user as overstated: our only specificities are **the theme and the weakness cycle**.
+- Accepted: Cup Heroes-style gate multiplication with an elemental twist: gates are element-coloured and every enemy is weak to one element and resists another, so you aim for the right colour, not just the biggest multiplier. Wrapped in a bright arcade alchemist theme.
+
+### Sound (accepted)
+- SFX: glassy plink per drop (pitch rises as a stream multiplies), chunky gate whoosh-bonk, per-element sizzle/crackle/zap on hit, heavier crunch + shake on weakness hit, tally sound for stars.
+- Music: one looping upbeat playful track (pizzicato/marimba/light drums) + an intense boss variant.
+- Procedural / Web Audio to start; mute button.
