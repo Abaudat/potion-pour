@@ -57,7 +57,7 @@ select { font: inherit; font-size: clamp(14px, 4cqw, 18px); background: var(--in
   background: radial-gradient(circle at 35% 30%, #FFF1B0, #FFB020 70%); box-shadow: 0 5px 0 #B86A10; }
 .node.boss { background: radial-gradient(circle at 35% 30%, #FFB0C8, #E0405A 70%); box-shadow: 0 5px 0 #8A1E3A; color: var(--cream); }
 .node.locked { background: #3A3160; box-shadow: 0 5px 0 #1E1840; color: #6A6090; cursor: default; }
-.node .nstars { position: absolute; bottom: -2.8cqw; font-size: clamp(9px, 3cqw, 14px); color: var(--gold); text-shadow: 0 2px 0 var(--ink); letter-spacing: -1px; }
+.node .nstars { position: absolute; bottom: -3.4cqw; font-size: clamp(11px, 3.8cqw, 17px); color: var(--gold); text-shadow: 0 2px 0 var(--ink); letter-spacing: -1px; }
 .node .nstars .dim { color: #4A4070; }
 
 /* Cards */
