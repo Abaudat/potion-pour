@@ -1,46 +1,93 @@
-import bpy, sys, importlib
+"""Ember Imp: based on Quaternius 'Demon' (CC0, poly.pizza/m/LnfIziKv4o), restyled."""
+import bpy, sys, importlib, math
 sys.path.insert(0, "D:/Projects/potion-pour/art")
 import lib; importlib.reload(lib)
 from lib import *
 
+SRC = "D:/Projects/potion-pour/art/source/quaternius/46b52ba4-5d2a-4fc8-85cc-3e980f199141.glb"
+
 reset()
-root = bpy.data.objects.new("Imp", None)
-bpy.context.scene.collection.objects.link(root)
+bpy.ops.import_scene.gltf(filepath=SRC)
+objs = list(bpy.data.objects)
+arm = next(o for o in objs if o.type == "ARMATURE")
 
-body = toon("imp_body", PAL["fire"], PAL["fire_dark"])
-belly = toon("imp_belly", PAL["fire_light"], "#E0802A")
-horn = toon("imp_horn", "#5A3A4E", PAL["ink"])
-white = toon("white", PAL["white"], "#C9C2D6")
-ink = toon("ink", PAL["ink"], "#120A1C")
-flame = toon("flame", PAL["fire_light"], PAL["fire"], emission=1.5)
+MAT = {
+    "Demon_Main": toon("imp_skin", PAL["fire"], PAL["fire_dark"]),
+    "Black": toon("imp_horn", "#4A2E3E", PAL["ink"]),
+    "Eye_White": toon("imp_eyew", "#FFF3B0", "#E0B040", emission=0.4),
+    "Eye_Black": toon("imp_pupil", PAL["ink"], "#120A1C"),
+}
+for o in objs:
+    if o.type != "MESH":
+        continue
+    if o.name.startswith("Icosphere") or "halo" in o.name.lower():  # halo
+        o.hide_render = True
+        continue
+    for s in o.material_slots:
+        base = s.material.name.split(".")[0] if s.material else ""
+        if base in MAT:
+            s.material = MAT[base]
+    if o.name.startswith("Trident"):
+        for s in o.material_slots:
+            s.material = toon("imp_trident", "#5A4A6A", PAL["ink"])
+    add_outline(o, 0.03 / o.matrix_world.to_scale().x)
 
-# body + head (one chunky bean)
-prim("sphere", "Body", (0, 0, 0.75), (0.62, 0.55, 0.6), mat=body, parent=root)
-prim("sphere", "Belly", (0, -0.32, 0.68), (0.42, 0.28, 0.4), mat=belly, outline=0.02, parent=root)
-prim("sphere", "Head", (0, 0, 1.55), (0.78, 0.7, 0.66), mat=body, parent=root)
-# eyes
-for s in (-1, 1):
-    prim("sphere", f"Eye{s}", (0.28 * s, -0.56, 1.62), (0.2, 0.12, 0.24), mat=white, outline=0.02, parent=root)
-    prim("sphere", f"Pupil{s}", (0.26 * s, -0.66, 1.6), (0.09, 0.05, 0.12), mat=ink, outline=0, parent=root)
-    # angry brow
-    prim("cube", f"Brow{s}", (0.28 * s, -0.6, 1.9), (0.2, 0.05, 0.05), rot=(0, -25 * s, 0), mat=ink, subdiv=1, outline=0, parent=root)
-    # horns
-    prim("cone", f"Horn{s}", (0.52 * s, 0, 2.1), (0.16, 0.16, 0.38), rot=(0, 28 * s, 0), mat=horn, subdiv=1, parent=root)
-    # arms
-    prim("sphere", f"Arm{s}", (0.62 * s, -0.1, 0.85), (0.17, 0.17, 0.3), rot=(0, -35 * s, 0), mat=body, parent=root)
-    # feet
-    prim("sphere", f"Foot{s}", (0.3 * s, -0.12, 0.14), (0.22, 0.3, 0.14), mat=belly, parent=root)
-# grin
-prim("sphere", "Mouth", (0, -0.6, 1.3), (0.26, 0.08, 0.12), mat=ink, outline=0, parent=root)
-for s in (-1, 1):
-    prim("cone", f"Fang{s}", (0.12 * s, -0.66, 1.37), (0.05, 0.05, 0.08), rot=(180, 0, 0), mat=white, subdiv=0, outline=0, parent=root)
-# flame tuft on head
-for i, (x, z, s) in enumerate([(0, 2.35, 0.24), (-0.14, 2.22, 0.17), (0.15, 2.24, 0.16)]):
-    prim("cone", f"Flame{i}", (x, 0.05, z), (s, s, s * 2.2), mat=flame, subdiv=2, outline=0.025, parent=root)
-# tail
-prim("cone", "Tail", (0, 0.55, 0.55), (0.1, 0.1, 0.45), rot=(-60, 0, 0), mat=body, subdiv=1, parent=root)
+# Pose: a frame of the walk cycle
+act = next((a for a in bpy.data.actions if a.name.endswith("|Walk")), None)
+if act:
+    arm.animation_data_create()
+    arm.animation_data.action = act
+    try:
+        arm.animation_data.action_slot = act.slots[0]
+    except Exception:
+        pass
+    bpy.context.scene.frame_set(int(act.frame_range[0] + (act.frame_range[1] - act.frame_range[0]) * 0.25))
 
-root.rotation_euler = (0, 0, math.radians(-35))
+rn = bpy.data.objects["RootNode"]; rn.rotation_mode = "XYZ"; rn.rotation_euler.z = math.radians(-50)  # face screen-left in 3/4
+bpy.context.view_layer.update()
+
+# Remove the halo: flat, wide islands floating above the head (evaluated pose)
+import bmesh
+def islands(bm):
+    seen, out = set(), []
+    for v in bm.verts:
+        if v.index in seen: continue
+        st, isl = [v], []
+        seen.add(v.index)
+        while st:
+            x = st.pop(); isl.append(x)
+            for e in x.link_edges:
+                y = e.other_vert(x)
+                if y.index not in seen:
+                    seen.add(y.index); st.append(y)
+        out.append(isl)
+    return out
+demon = bpy.data.objects["Demon"]
+sol = demon.modifiers["Outline"]; sol.show_viewport = sol.show_render = False
+dg = bpy.context.evaluated_depsgraph_get(); dg.update()
+ev = demon.evaluated_get(dg); me = ev.to_mesh()
+bm = bmesh.new(); bm.from_mesh(me); bm.verts.ensure_lookup_table()
+mw = demon.matrix_world
+head_top = None
+kill = set()
+for isl in islands(bm):
+    ps = [mw @ v.co for v in isl]
+    lo = [min(p[i] for p in ps) for i in range(3)]; hi = [max(p[i] for p in ps) for i in range(3)]
+    if (hi[0] - lo[0]) > 0.5 and (hi[1] - lo[1]) > 0.5 and (hi[2] - lo[2]) < 0.5 and (lo[2] + hi[2]) / 2 > 2.8:
+        kill.update(v.index for v in isl)
+bm.free(); ev.to_mesh_clear()
+bm = bmesh.new(); bm.from_mesh(demon.data); bm.verts.ensure_lookup_table()
+bmesh.ops.delete(bm, geom=[bm.verts[i] for i in kill], context="VERTS")
+bm.to_mesh(demon.data); bm.free()
+sol.show_viewport = sol.show_render = True
+bpy.context.view_layer.update()
+
+# frame on bounds
+import mathutils
+pts = [o.matrix_world @ mathutils.Vector(c) for o in bpy.data.objects if o.type == "MESH" and not o.hide_render for c in o.bound_box]
+mn = mathutils.Vector([min(p[i] for p in pts) for i in range(3)])
+mx = mathutils.Vector([max(p[i] for p in pts) for i in range(3)])
+c = (mn + mx) / 2
 lights()
-camera(target=(0, 0, 1.25), elev=10, azim=0, ortho=3.2)
-result = {"path": render("enemy_imp", 512, 512)}
+camera(target=c, elev=12, azim=0, ortho=max(mx.x - mn.x, mx.z - mn.z) * 1.15)
+result = {"objs": [(o.name, o.type, list(o.dimensions)) for o in bpy.data.objects], "path": render("enemy_imp", 512, 512), "action": act.name if act else None}
