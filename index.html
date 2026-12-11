@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#1B1440">
+<title>Potion Pour</title>
+<meta name="description" content="One drop of potion. Fifty bolts of lightning. Time your pour through runic gates to multiply and colour your magic.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="img/flask.png">
+</head>
+<body>
+<div id="app">
+  <canvas id="game"></canvas>
+
+  <div id="hud" class="hidden">
+    <button id="btn-pause" class="icon-btn" aria-label="Pause">❚❚</button>
+    <div id="hud-level"></div>
+    <button id="btn-mute-hud" class="icon-btn" aria-label="Sound">♪</button>
+  </div>
+
+  <section id="screen-title" class="screen">
+    <div class="title-wrap">
+      <img class="title-flask" src="img/flask.png" alt="">
+      <h1 class="logo"><span>Potion</span><span>Pour</span></h1>
+      <p class="tagline" data-i18n="tagline"></p>
+      <button id="btn-play" class="big-btn" data-i18n="play"></button>
+      <div class="title-row">
+        <select id="lang-select" aria-label="Language"></select>
+        <button id="btn-mute" class="icon-btn" aria-label="Sound">♪</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="screen-map" class="screen hidden">
+    <div class="map-head">
+      <button id="btn-map-back" class="icon-btn" aria-label="Back">‹</button>
+      <h2 data-i18n="chooseLevel"></h2>
+      <div class="star-total"><span class="star">★</span> <span id="star-total"></span></div>
+    </div>
+    <div id="map-list"></div>
+  </section>
+
+  <section id="screen-intro" class="screen hidden overlay">
+    <div class="card">
+      <h2 id="intro-title"></h2>
+      <p id="intro-tip"></p>
+      <div id="intro-enemies"></div>
+      <div class="triangle">
+        <span class="el fire" data-i18n="fire"></span> ›
+        <span class="el frost" data-i18n="frost"></span> ›
+        <span class="el storm" data-i18n="storm"></span> ›
+        <span class="el fire" data-i18n="fire"></span>
+      </div>
+      <p class="small" data-i18n="triangleHint"></p>
+      <button id="btn-start" class="big-btn" data-i18n="start"></button>
+    </div>
+  </section>
+
+  <section id="screen-pause" class="screen hidden overlay">
+    <div class="card">
+      <h2 data-i18n="paused"></h2>
+      <button id="btn-resume" class="big-btn" data-i18n="resume"></button>
+      <button id="btn-restart" class="mid-btn" data-i18n="retry"></button>
+      <button id="btn-quit" class="mid-btn" data-i18n="levels"></button>
+    </div>
+  </section>
+
+  <section id="screen-result" class="screen hidden overlay">
+    <div class="card">
+      <h2 id="result-title"></h2>
+      <div id="result-stars"><span>★</span><span>★</span><span>★</span></div>
+      <p id="result-text"></p>
+      <button id="btn-next" class="big-btn" data-i18n="next"></button>
+      <button id="btn-retry" class="mid-btn" data-i18n="retry"></button>
+      <button id="btn-levels" class="mid-btn" data-i18n="levels"></button>
+    </div>
+  </section>
+</div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
