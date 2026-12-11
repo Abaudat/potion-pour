@@ -30,3 +30,60 @@ Append-only log of brainstorming sessions.
 
 ### Still open
 Elevator pitch, hook vs. references, the concrete loop (how exactly drops turn into damage, win/lose condition per level, whether the pour and battle run at the same time), ambience, exact art style/camera, level types list, enemy roster, progression curve, controls (drag to move flask? tap to pour?).
+
+## 2026-12-11 (continued)
+
+### Pour ↔ fight link (answer to the "taped together" weakness)
+- Options proposed: (1) drops are the spells via element-coloured gates; (2) board is the battlefield; (3) live pour/fight pressure. User chose **1 only**.
+- Gates are **colour-coded** (element) + multiplier. Drops reaching the cauldron are cast as spells; every enemy has element strengths/weaknesses.
+- **3 elements** in a triangle: Fire > Frost > Storm > Fire. Weakness x2, resistance x0.5 (proposed).
+- Rule: a drop takes the colour of the **last gate** it passed (proposed, not objected to).
+
+### Concrete loop (user's design)
+- The flask has a **limited number of drops**. Each pour releases **one drop** (which multiplies through gates).
+- Enemies walk towards the wizard in **real time at a constant speed, different per enemy type**.
+- Each drop reaching the cauldron is **shot as a bolt and hits the closest enemy**.
+- Lose: an enemy reaches the wizard, or the flask is empty and no drops remain while enemies are alive. Win: wave cleared.
+
+### Controls
+- Options: drag & release vs auto-sweep & tap. User chose: **flask oscillates left↔right automatically; one tap/click = one pour**.
+
+### Ambience
+- Options: cosy whimsical workshop / gothic dungeon / bright arcade. User chose **bright arcade spectacle**: saturated colours, big numbers, screen shake, combo counters.
+
+### Art style
+- **Chunky pre-rendered 3D → sprites** (toy-like, soft shading, thick outlines).
+- Named visual references, used as the quality bar: **Cup Heroes ads, Zombie Miner ads, Clash Royale**. User insists on matching their quality, especially **colour palette harmony and art quality**.
+- Layout: portrait, battle lane on top, board below.
+
+### Level types (accepted 1–7, rejected 8)
+1. Classic: static gates, walls, ramps.
+2. Moving gates: slide/orbit; time the tap against the flask swing.
+3. Dig: crumbling dungeon stone eroded by drops.
+4. Spinners: rotating paddles/wheels.
+5. Bounce pads / pegs (Plinko).
+6. Locked gates: open after X drops hit a crystal switch.
+7. Conveyors: belts move drops sideways.
+- Rejected: explosive barrels.
+
+### Enemy roster (accepted; single fixed element per enemy)
+| Enemy | Element | Speed | HP | Role |
+|---|---|---|---|---|
+| Ember Imp | Fire | Fast | Low | Swarms in groups |
+| Frost Golem | Frost | Slow | Very high | Tank |
+| Spark Wisp | Storm | Very fast | Very low | Rusher |
+| Magma Brute | Fire | Medium | High | Mid-game bruiser |
+| Ice Wraith | Frost | Medium | Medium | Shield must break first |
+| Thunder Ogre | Storm | Slow | Very high | Boss |
+| Prism Knight | Shifts element every few seconds | Medium | High | Late game (only exception to single element) |
+
+### Progression (accepted)
+- 15 levels, 3 acts of 5, each act ends with a boss level.
+  - Act 1 (1–5): classic → moving gates; Imps, Golems, Wisps; multipliers x2–x3.
+  - Act 2 (6–10): dig, spinners, locked gates; + Brutes, Wraiths; x3–x5.
+  - Act 3 (11–15): conveyors, bounce pegs, mixed boards; Prism Knight; Thunder Ogre final boss; x5–x10.
+- 1–3 stars based on drops left in the flask at victory.
+- No meta-progression, upgrades or currency.
+
+### Still open
+Elevator pitch, hook statement, sound, level-by-level detail, tuning numbers.
