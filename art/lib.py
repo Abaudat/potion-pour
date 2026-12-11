@@ -25,7 +25,8 @@ def hex_rgb(h):
 def reset():
     _mats.clear()
     for coll in (bpy.data.objects, bpy.data.meshes, bpy.data.materials, bpy.data.lights,
-                 bpy.data.cameras, bpy.data.worlds, bpy.data.curves):
+                 bpy.data.cameras, bpy.data.worlds, bpy.data.curves, bpy.data.actions,
+                 bpy.data.armatures, bpy.data.images):
         for d in list(coll):
             coll.remove(d)
     sc = bpy.context.scene
@@ -229,3 +230,53 @@ def render(name, w=512, h=512):
     sc.render.filepath = path
     bpy.ops.render.render(write_still=True)
     return path
+
+
+def toon_tex(name, image, hue=0.5, sat=1.0, val=1.0, emission=0.0):
+    """Toon ramp lighting multiplied by a texture (optionally hue-shifted)."""
+    m = bpy.data.materials.new(name)
+    m.use_nodes = True
+    nt = m.node_tree
+    nt.nodes.clear()
+    out = nt.nodes.new("ShaderNodeOutputMaterial")
+    diff = nt.nodes.new("ShaderNodeBsdfDiffuse")
+    s2r = nt.nodes.new("ShaderNodeShaderToRGB")
+    ramp = nt.nodes.new("ShaderNodeValToRGB")
+    r = ramp.color_ramp
+    r.interpolation = "CONSTANT"
+    r.elements[0].position = 0.0
+    r.elements[0].color = (0.5, 0.45, 0.6, 1)
+    r.elements[1].position = 0.18
+    r.elements[1].color = (1, 1, 1, 1)
+    e = r.elements.new(0.62)
+    e.color = (1.18, 1.15, 1.1, 1)
+    nt.links.new(diff.outputs[0], s2r.inputs[0])
+    nt.links.new(s2r.outputs[0], ramp.inputs[0])
+    tex = nt.nodes.new("ShaderNodeTexImage")
+    tex.image = image
+    tex.interpolation = "Linear"
+    hsv = nt.nodes.new("ShaderNodeHueSaturation")
+    hsv.inputs["Hue"].default_value = hue
+    hsv.inputs["Saturation"].default_value = sat
+    hsv.inputs["Value"].default_value = val
+    nt.links.new(tex.outputs[0], hsv.inputs["Color"])
+    mul = nt.nodes.new("ShaderNodeMix")
+    mul.data_type = "RGBA"
+    mul.blend_type = "MULTIPLY"
+    mul.inputs[0].default_value = 1
+    nt.links.new(hsv.outputs[0], mul.inputs[6])
+    nt.links.new(ramp.outputs[0], mul.inputs[7])
+    em = nt.nodes.new("ShaderNodeEmission")
+    em.inputs[1].default_value = 1.0 + emission
+    nt.links.new(mul.outputs[2], em.inputs[0])
+    tr = nt.nodes.new("ShaderNodeBsdfTransparent")
+    mx = nt.nodes.new("ShaderNodeMixShader")
+    nt.links.new(tex.outputs["Alpha"], mx.inputs[0])
+    nt.links.new(tr.outputs[0], mx.inputs[1])
+    nt.links.new(em.outputs[0], mx.inputs[2])
+    nt.links.new(mx.outputs[0], out.inputs[0])
+    try:
+        m.surface_render_method = "DITHERED"
+    except Exception:
+        pass
+    return m
