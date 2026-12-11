@@ -25,21 +25,21 @@ import { generate } from "./gen.js";
 // Level specs: boards are generated deterministically from a seed (chosen with tools/search.mjs so routes offer real colour choices).
 // palette: elements available on gates (final shelf exits use distinct ones); mults: [first shelf, last shelf]
 const SPECS = [
-  { drops: 12, hpScale: 2.455, seed: 23, shelves: 4, palette: ["storm", "frost", "fire"], mults: [2, 3], mech: {}, enemies: [["imp", 18]] },
+  { drops: 12, hpScale: 2.764, seed: 23, shelves: 4, palette: ["storm", "frost", "fire"], mults: [2, 3], mech: {}, enemies: [["imp", 18]] },
   { drops: 14, hpScale: 2.977, seed: 24, shelves: 4, palette: ["fire", "storm"], mults: [2, 3], mech: { mover: 2 }, enemies: [["imp", 8], ["golem", 6], ["imp", 8]] },
-  { drops: 14, hpScale: 3.479, seed: 9, shelves: 4, palette: ["frost", "storm"], mults: [2, 4], mech: { dig: 1 }, enemies: [["wisp", 10], ["imp", 12]] },
-  { drops: 16, hpScale: 5.721, seed: 23, shelves: 4, palette: ["frost", "fire", "storm"], mults: [2, 4], mech: { spinner: 2 }, enemies: [["wisp", 12], ["golem", 4], ["imp", 8]] },
-  { drops: 18, hpScale: 2.455, seed: 24, boss: true, shelves: 4, palette: ["fire", "storm"], mults: [2, 3], lock: { m: 10, hits: 30, el: "fire", shelf: 2 }, mech: { spinner: 1 }, enemies: [["imp", 10], ["bigGolem", 1], ["imp", 8]] },
-  { drops: 16, hpScale: 4.717, seed: 9, shelves: 4, palette: ["storm", "fire"], mults: [2, 4], lock: { m: 8, hits: 40, el: "storm" }, mech: { dig: 1, mover: 1 }, pads: 0.4, enemies: [["brute", 8], ["golem", 6], ["imp", 10]] },
-  { drops: 18, hpScale: 1.851, seed: 24, shelves: 4, palette: ["fire", "storm", "frost"], mults: [2, 4], lock: { m: 6, hits: 36, el: "fire" }, mech: { spinner: 2 }, enemies: [["wraith", 10], ["imp", 10], ["wraith", 6]] },
-  { drops: 18, hpScale: 4.682, seed: 8, shelves: 4, palette: ["fire", "frost", "storm"], mults: [3, 4], mech: { mover: 1, spinner: 1 }, enemies: [["knight", 6], ["golem", 6], ["knight", 6]] },
-  { drops: 18, hpScale: 7.529, seed: 17, shelves: 4, palette: ["frost", "storm"], mults: [3, 4], lock: { m: 10, hits: 50, el: "frost" }, mech: {}, pads: 0.8, enemies: [["wisp", 16], ["brute", 6], ["wisp", 12]] },
-  { drops: 22, hpScale: 11.158, seed: 11, boss: true, shelves: 4, palette: ["storm", "frost"], mults: [3, 4], lock: { m: 15, hits: 60, el: "storm", shelf: 1 }, mech: { dig: 1, spinner: 1 }, enemies: [["imp", 12], ["bigBrute", 1], ["brute", 8]] },
-  { drops: 18, hpScale: 35.258, seed: 8, shelves: 4, palette: ["frost", "fire", "storm"], mults: [4, 6], mech: { mover: 1, spinner: 1 }, enemies: [["wisp", 16], ["golem", 10], ["wisp", 12]] },
-  { drops: 18, hpScale: 6.300, seed: 8, shelves: 4, palette: ["storm", "fire"], mults: [3, 5], lock: { m: 10, hits: 70, el: "storm" }, mech: { dig: 2 }, enemies: [["brute", 10], ["imp", 16], ["brute", 8]] },
-  { drops: 20, hpScale: 31.078, seed: 10, shelves: 5, palette: ["fire", "frost", "storm"], mults: [3, 6], mech: { spinner: 3 }, pads: 0.5, enemies: [["knight", 10], ["wraith", 8], ["knight", 8]] },
-  { drops: 20, hpScale: 3.638, seed: 23, shelves: 4, palette: ["fire", "storm", "frost"], mults: [2, 4], lock: { m: 12, hits: 80, el: "fire" }, mech: { mover: 1, dig: 1, spinner: 1 }, enemies: [["wraith", 10], ["golem", 10], ["brute", 10], ["wisp", 10]] },
-  { drops: 24, hpScale: 2.933, seed: 22, boss: true, shelves: 4, palette: ["frost", "fire", "storm"], mults: [2, 4], lock: { m: 20, hits: 100, el: "frost" }, mech: { mover: 1, spinner: 1 }, pads: 0.5, enemies: [["imp", 14], ["knight", 6], ["ogre", 1], ["wraith", 10]] },
+  { drops: 14, hpScale: 4.717, seed: 9, shelves: 4, palette: ["frost", "storm"], mults: [2, 4], mech: { dig: 1 }, enemies: [["wisp", 10], ["imp", 12]] },
+  { drops: 16, hpScale: 5.312, seed: 23, shelves: 4, palette: ["frost", "fire", "storm"], mults: [2, 4], mech: { spinner: 2 }, enemies: [["wisp", 12], ["golem", 4], ["imp", 8]] },
+  { drops: 18, hpScale: 2.764, seed: 24, boss: true, shelves: 4, palette: ["fire", "storm"], mults: [2, 3], lock: { m: 10, hits: 30, el: "fire", shelf: 2 }, mech: { spinner: 1 }, enemies: [["imp", 10], ["bigGolem", 1], ["imp", 8]] },
+  { drops: 16, hpScale: 4.189, seed: 9, shelves: 4, palette: ["storm", "fire"], mults: [2, 4], lock: { m: 8, hits: 40, el: "storm" }, mech: { dig: 1, mover: 1 }, pads: 0.4, enemies: [["brute", 8], ["golem", 6], ["imp", 10]] },
+  { drops: 18, hpScale: 2.148, seed: 24, shelves: 4, palette: ["fire", "storm", "frost"], mults: [2, 4], lock: { m: 6, hits: 36, el: "fire" }, mech: { spinner: 2 }, enemies: [["wraith", 10], ["imp", 10], ["wraith", 6]] },
+  { drops: 18, hpScale: 4.823, seed: 8, shelves: 4, palette: ["fire", "frost", "storm"], mults: [3, 4], mech: { mover: 1, spinner: 1 }, enemies: [["knight", 6], ["golem", 6], ["knight", 6]] },
+  { drops: 18, hpScale: 9.132, seed: 17, shelves: 4, palette: ["frost", "storm"], mults: [3, 4], lock: { m: 10, hits: 50, el: "frost" }, mech: {}, pads: 0.8, enemies: [["wisp", 16], ["brute", 6], ["wisp", 12]] },
+  { drops: 22, hpScale: 9.548, seed: 11, boss: true, shelves: 4, palette: ["storm", "frost"], mults: [3, 4], lock: { m: 15, hits: 60, el: "storm", shelf: 1 }, mech: { dig: 1, spinner: 1 }, enemies: [["imp", 12], ["bigBrute", 1], ["brute", 8]] },
+  { drops: 18, hpScale: 21.126, seed: 8, shelves: 4, palette: ["frost", "fire", "storm"], mults: [4, 6], mech: { mover: 1, spinner: 1 }, enemies: [["wisp", 16], ["golem", 10], ["wisp", 12]] },
+  { drops: 18, hpScale: 6.990, seed: 8, shelves: 4, palette: ["storm", "fire"], mults: [3, 5], lock: { m: 10, hits: 70, el: "storm" }, mech: { dig: 2 }, enemies: [["brute", 10], ["imp", 16], ["brute", 8]] },
+  { drops: 20, hpScale: 25.246, seed: 10, shelves: 5, palette: ["fire", "frost", "storm"], mults: [3, 6], mech: { spinner: 3 }, pads: 0.5, enemies: [["knight", 10], ["wraith", 8], ["knight", 8]] },
+  { drops: 20, hpScale: 3.428, seed: 23, shelves: 4, palette: ["fire", "storm", "frost"], mults: [2, 4], lock: { m: 12, hits: 80, el: "fire" }, mech: { mover: 1, dig: 1, spinner: 1 }, enemies: [["wraith", 10], ["golem", 10], ["brute", 10], ["wisp", 10]] },
+  { drops: 24, hpScale: 2.624, seed: 22, boss: true, shelves: 4, palette: ["frost", "fire", "storm"], mults: [2, 4], lock: { m: 20, hits: 100, el: "frost" }, mech: { mover: 1, spinner: 1 }, pads: 0.5, enemies: [["imp", 14], ["knight", 6], ["ogre", 1], ["wraith", 10]] },
 ];
 
 export const SPEC_LIST = SPECS;

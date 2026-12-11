@@ -124,3 +124,7 @@ User feedback on the first prototype:
 ## 2026-12-11: prototype feedback #3
 - User: gates were slightly narrower than their earth opening in places, so balls got stuck; make gates extend into the ground.
 - Decision: shelf gates now span the full opening plus 10 px into the earth on each side, at a height where both sides are solid; the stone posts are gone. Seeds re-picked and HP re-tuned for the new boards.
+
+## 2026-12-11: prototype feedback #4
+- User: knockback pushed enemies off screen; some balls got stuck in the walls (make the whole wall solid, not just its edge); after big jackpots the cauldron sometimes stopped firing (enemy off screen?).
+- Decisions: knockback can never push an enemy past the right edge of the lane. Earth is solid: a drop found inside a rock is pushed out through the nearest edge, and a drop making no progress for 0.8 s (crevice narrower than a drop) hops to the nearest free spot below. Pegs are kept a drop-width clear of earth and gates. Bolts can target any living enemy, including ones not yet on screen, so a jackpot never stalls. HP re-tuned.

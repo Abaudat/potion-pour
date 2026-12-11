@@ -27,7 +27,7 @@ Cup Heroes-style gate multiplication with an elemental twist: gates are coloured
 - **Damage:** 1 per bolt. Weakness ×2, resistance ×0.5, neutral ×1.
 - **Element triangle:** Fire beats Frost, Frost beats Storm, Storm beats Fire.
 - The whole wave is present from the start: enemies stand in a packed formation (front at mid-lane, three ranks deep) and march slowly towards the cauldron at a constant speed that depends on their type. Large crowds make big multiplier streams pay off visibly.
-- Each bolt targets the closest enemy that is not already doomed by bolts in flight, so a big stream spreads across the crowd instead of overkilling one target.
+- Each bolt targets the closest enemy that is not already doomed by bolts in flight, so a big stream spreads across the crowd instead of overkilling one target. Enemies not yet on screen can be targeted too, so the cauldron never stops firing while drops are queued. Hits knock enemies back slightly, but never past the right edge of the lane.
 - Drops collide with each other, so big streams pile up and flood the board.
 - **Win:** all enemies of the wave are defeated.
 - **Lose:** an enemy reaches the cauldron, or the flask is empty, no drops remain on the board and enemies remain.
@@ -48,7 +48,7 @@ Boards are dense and earthy: the board is a cross-section of earth carved into t
 | Gate | Spans an opening in an earth shelf, its ends embedded in the earth on both sides. Has an element colour and a multiplier. |
 | Moving gate | A gate sliding back and forth on a rail across a chamber. |
 | Locked gate | A high-multiplier gate (×6 to ×20) that is solid while locked. Each drop that hits it counts down its lock; at zero it opens permanently. Locked gates sit where drops naturally land, so they are the big payoff of the level. |
-| Earth | Solid shelves, walls and islands that channel drops. |
+| Earth | Fully solid shelves, walls and islands that channel drops; drops can never lodge inside or get wedged in a crevice. |
 | Dig stone | Crumbling stone cells. Each drop touching a cell chips it; cells break after a set number of hits. |
 | Spinner | Rotating paddle that bats drops. |
 | Peg / bounce pad | Plinko pegs scatter drops; bounce pads fling them back up. |

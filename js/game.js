@@ -125,6 +125,11 @@ export class Game {
       }
     }
     this.rocks = level.rocks || [];
+    this.rockBoxes = this.rocks.map((poly) => {
+      let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+      for (const [x, y] of poly) { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); }
+      return { poly, x0, y0, x1, y1 };
+    });
     const rockEdges = [];
     for (const poly of this.rocks) for (let i = 0; i < poly.length; i++) {
       const a = poly[i], b = poly[(i + 1) % poly.length];
@@ -177,7 +182,7 @@ export class Game {
   }
 
   newDrop(x, y, vx, vy, el, w, passed) {
-    return { x, y, vx, vy, el, w, passed, life: 0, still: 0, hitCd: 0 };
+    return { x, y, vx, vy, el, w, passed, life: 0, still: 0, hitCd: 0, cx: x, cy: y, ct: 0 };
   }
 
   // ---------- spawning ----------
@@ -240,6 +245,12 @@ export class Game {
       const sp = Math.abs(d.vx) + Math.abs(d.vy);
       d.still = sp < 22 ? d.still + dt : 0;
       if (d.still > 0.35) { d.vx += (Math.random() < 0.5 ? -1 : 1) * (60 + d.still * 80); d.vy -= 30; }
+      // trapped in a crevice narrower than a drop: no net progress for 0.8 s -> drop it into free space below
+      d.ct += dt;
+      if (d.ct > 0.8) {
+        if (Math.hypot(d.x - d.cx, d.y - d.cy) < 8) this.unstick(d);
+        d.ct = 0; d.cx = d.x; d.cy = d.y;
+      }
       if (d.still > 3 || d.life > 25) { d.dead = true; this.burst(d.x, d.y + BOARD_Y, d.el, 3, false); }
     }
     this.drops = this.drops.filter((d) => !d.dead);
@@ -333,6 +344,9 @@ export class Game {
         }
       }
 
+      // earth is solid: a drop that ended up inside a rock is pushed back out through the nearest edge
+      this.ejectFromRock(d);
+
       // walls, posts, pads
       for (const w of this.walls) {
         const [x1, y1, x2, y2] = w.s;
@@ -423,7 +437,7 @@ export class Game {
         const i = cy * this.cols + cx;
         if (this.cells[i] <= 0) continue;
         if (this.collideBox(d, cx * CELL, cy * CELL, CELL, CELL, 0.25) && d.hitCd <= 0) {
-          d.hitCd = 0.1; d.still = 0;
+          d.hitCd = 0.1; d.still = 0; d.ct = 0; d.cx = d.x; d.cy = d.y;
           this.cells[i]--;
           this.digDirty = true;
           sfx.dig();
@@ -433,12 +447,65 @@ export class Game {
     }
   }
 
+  freeAt(x, y) {
+    if (x < R || x > W - R || y > BOARD_H) return false;
+    for (const b of this.rockBoxes) {
+      if (x < b.x0 - R - 2 || x > b.x1 + R + 2 || y < b.y0 - R - 2 || y > b.y1 + R + 2) continue;
+      const poly = b.poly;
+      let inside = false;
+      for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+        const [xi, yi] = poly[i], [xj, yj] = poly[j];
+        if ((yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) inside = !inside;
+        const c = segClosest(x, y, xj, yj, xi, yi);
+        if ((c[0] - x) ** 2 + (c[1] - y) ** 2 < (R + 2) ** 2) return false;
+      }
+      if (inside) return false;
+    }
+    return true;
+  }
+  unstick(d) {
+    let best = null;
+    // lowest free spot nearby, closest sideways first (dead-end pockets need a hop over the rim)
+    for (let dy = 32; dy >= -8 && !best; dy -= 4)
+      for (let k = 0; k <= 20 && !best; k++) {
+        const dx = (k % 2 ? -1 : 1) * Math.ceil(k / 2) * 4;
+        if (this.freeAt(d.x + dx, d.y + dy)) best = [d.x + dx, d.y + dy];
+      }
+    if (!best) return;
+    d.x = best[0]; d.y = best[1]; d.vx *= 0.3; d.vy = 60;
+  }
+
+  ejectFromRock(d) {
+    for (const b of this.rockBoxes) {
+      if (d.x < b.x0 || d.x > b.x1 || d.y < b.y0 || d.y > b.y1) continue;
+      const poly = b.poly;
+      let inside = false;
+      for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+        const [xi, yi] = poly[i], [xj, yj] = poly[j];
+        if ((yi > d.y) !== (yj > d.y) && d.x < ((xj - xi) * (d.y - yi)) / (yj - yi) + xi) inside = !inside;
+      }
+      if (!inside) continue;
+      let best = null, bd = Infinity;
+      for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+        const c = segClosest(d.x, d.y, poly[j][0], poly[j][1], poly[i][0], poly[i][1]);
+        const dd = (c[0] - d.x) ** 2 + (c[1] - d.y) ** 2;
+        if (dd < bd) { bd = dd; best = c; }
+      }
+      const dist = Math.sqrt(bd) || 1, nx = (best[0] - d.x) / dist, ny = (best[1] - d.y) / dist;
+      d.x = best[0] + nx * (R + 1); d.y = best[1] + ny * (R + 1);
+      const vn = d.vx * nx + d.vy * ny;
+      if (vn < 0) { d.vx -= 1.35 * vn * nx; d.vy -= 1.35 * vn * ny; }
+      return;
+    }
+  }
+
   // ---------- battle ----------
   pickTarget() {
-    // closest enemy that is not already doomed by bolts in flight
+    // closest enemy not already doomed by bolts in flight; enemies still beyond the screen edge are only
+    // targeted when nothing visible is left, so a big jackpot never stalls
     let best = null, fallback = null;
     for (const e of this.enemies) {
-      if (e.dead || e.x > this.laneRight + 6) continue;
+      if (e.dead) continue;
       if (!fallback || e.x < fallback.x) fallback = e;
       if (e.hp + e.shield - e.pending > 0 && (!best || e.x < best.x)) best = e;
     }
@@ -446,7 +513,7 @@ export class Game {
   }
   closestEnemy() {
     let best = null;
-    for (const e of this.enemies) if (!e.dead && e.x < this.laneRight + 6 && (!best || e.x < best.x)) best = e;
+    for (const e of this.enemies) if (!e.dead && (!best || e.x < best.x)) best = e;
     return best;
   }
 
@@ -528,7 +595,10 @@ export class Game {
     for (const e of this.enemies) {
       if (e.dead) { e.fade -= dt * 3; continue; }
       e.x -= e.def.speed * dt;
-      if (e.knock > 0) { e.x += e.knock * dt * 14; e.knock = Math.max(0, e.knock - dt * 40); }
+      if (e.knock > 0) {
+        const cap = Math.max(e.x, this.laneRight - e.w * 0.45);
+        e.x = Math.min(cap, e.x + e.knock * dt * 14); e.knock = Math.max(0, e.knock - dt * 40);
+      }
       e.walk += dt * (4 + e.def.speed * 0.3);
       e.flash = Math.max(0, e.flash - dt * 6);
       if (e.def.cycle) {

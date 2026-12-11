@@ -144,5 +144,27 @@ export function generate(spec) {
       pads.push(side ? [wx + 2, cy - 14, wx - 12, cy + 14] : [wx - 2, cy - 14, wx + 12, cy + 14]);
     }
   }
-  return { rocks, gates, pegs, spinners, pads, dig };
+  // pegs must leave a drop-wide gap to the earth and to gates, or they form pockets that trap drops
+  const segD = (px, py, ax, ay, bx, by) => {
+    const dx = bx - ax, dy = by - ay, t = Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / (dx * dx + dy * dy || 1)));
+    return Math.hypot(px - ax - t * dx, py - ay - t * dy);
+  };
+  const inPoly = (px, py, poly) => {
+    let inside = false;
+    for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+      const [xi, yi] = poly[i], [xj, yj] = poly[j];
+      if ((yi > py) !== (yj > py) && px < ((xj - xi) * (py - yi)) / (yj - yi) + xi) inside = !inside;
+    }
+    return inside;
+  };
+  const clear = ([x, y]) => {
+    for (const poly of rocks) {
+      if (inPoly(x, y, poly)) return false;
+      for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) if (segD(x, y, poly[j][0], poly[j][1], poly[i][0], poly[i][1]) < 20) return false;
+    }
+    for (const g of gates) if (Math.abs(x - g[0]) < g[2] / 2 + 14 && Math.abs(y - g[1]) < 22) return false;
+    return true;
+  };
+  const freePegs = pegs.filter(clear);
+  return { rocks, gates, pegs: freePegs, spinners, pads, dig };
 }
