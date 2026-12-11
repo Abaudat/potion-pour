@@ -17,7 +17,7 @@ function run(L, i, seed, strat = "aim") {
     const target = e ? (e.def.el === "prism" ? e.el : e.def.el) : null;
     const want = { frost: "fire", storm: "frost", fire: "storm" }[target];
     const open = g.gates.filter((x) => !x.locked).sort((a, b) => a.y - b.y);
-    const best = open.find((x) => x.el === want) || open[0];
+    const best = open.find((x) => x.el === want && x.y < 130) || open.find((x) => x.el === want) || open[0];
     if (e && best && Math.abs(g.flaskX - best.x) < 14) { g.pour(); nextTap = t + 0.45; } else nextTap = t + 1 / 60;
   }
   return res || { win: false, dropsLeft: 0, reason: "timeout" };
@@ -31,11 +31,11 @@ function score(L, i) {
 
 const out = [];
 for (let i = 0; i < LEVELS.length; i++) {
-  let lo = 0.05, hi = 3;
+  let lo = 0.05, hi = 20;
   for (let k = 0; k < 12; k++) {
     const mid = Math.sqrt(lo * hi);
     const s = score({ ...LEVELS[i], hpScale: mid }, i);
-    if (s.wins >= 3 && s.left >= 0.4) lo = mid; else hi = mid;
+    if (s.wins >= 3 && s.left >= 0.45) lo = mid; else hi = mid;
   }
   const L = { ...LEVELS[i], hpScale: +lo.toFixed(3) };
   const s = score(L, i);

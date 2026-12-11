@@ -105,3 +105,13 @@ Elevator pitch, hook statement, sound, level-by-level detail, tuning numbers.
 - First Ember Imp built from Blender primitives was rejected by the user as "way too simple and round". Direction given: find references / existing models and start from them instead of from scratch.
 - Approach adopted: CC0 (and a few CC-BY) base models from Poly Pizza (mostly Quaternius), restyled in Blender with our palette, a 3-step toon ramp, rim light and ink outline, rendered to sprites. User: "much better".
 - Wizard: several bases tried (Quaternius Wizard, Animated Wizard, Wizard Gnome, Grey Wizard). User picked Grey Wizard, then decided to **remove the wizard from the game entirely**: the cauldron is the defended object and fires the bolts; enemies walk to the cauldron.
+
+## 2026-12-11 (prototype feedback #1)
+User feedback on the first prototype:
+- Levels way too empty: in the ads there is basically no free space. → Boards are now dense; gates are full-width rows split by posts (as in the ads), plus ramps, dividers, pegs.
+- Gates too plain → richer gates: glossy energy bands, moving shimmer, element rune + big ×N label, stone posts with gold caps.
+- Don't spread mechanisms over three acts; introduce them ASAP → L1 rows, L2 moving gates, L3 dig, L4 spinners, L5 locked gate; then mixed.
+- Remove conveyors.
+- Locked gates must be a big payoff (they could be ignored) and the gate itself is the lock (no crystal) → locked gates are high multipliers (×6–×20), solid until hit N times, placed where drops land.
+- All enemies spawn at the start but move slower, so a big jackpot kills a crowd (dopamine) → packed formation of 18–40 enemies, slow march; bolts spread over the crowd (closest enemy not already doomed).
+- Also added drop-drop collisions so streams pile up like the ads.

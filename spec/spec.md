@@ -26,7 +26,9 @@ Cup Heroes-style gate multiplication with an elemental twist: gates are coloured
 - Each drop that reaches the cauldron is fired as a **bolt** of its colour at the **closest enemy**.
 - **Damage:** 1 per bolt. Weakness ×2, resistance ×0.5, neutral ×1.
 - **Element triangle:** Fire beats Frost, Frost beats Storm, Storm beats Fire.
-- Enemies walk towards the cauldron at a constant speed that depends on their type.
+- The whole wave is present from the start: enemies stand in a packed formation (front at mid-lane, three ranks deep) and march slowly towards the cauldron at a constant speed that depends on their type. Large crowds make big multiplier streams pay off visibly.
+- Each bolt targets the closest enemy that is not already doomed by bolts in flight, so a big stream spreads across the crowd instead of overkilling one target.
+- Drops collide with each other, so big streams pile up and flood the board.
 - **Win:** all enemies of the wave are defeated.
 - **Lose:** an enemy reaches the cauldron, or the flask is empty, no drops remain on the board and enemies remain.
 - **Stars:** 1 for a win; 2 with ≥25% of the drops left in the flask; 3 with ≥50% left.
@@ -35,16 +37,17 @@ Cup Heroes-style gate multiplication with an elemental twist: gates are coloured
 - Tap (mobile) or click / Space (desktop): pour one drop. There are no other inputs during play.
 
 ## Board elements
+Boards are dense: every level fills the space between the flask and the cauldron with gate rows, ramps, dividers, pegs and mechanisms.
+
 | Element | Behaviour |
 |---|---|
-| Gate | Element colour + multiplier. Can be static or moving. |
-| Wall / ramp | Static solid geometry that deflects drops. |
-| Moving gate | Slides back and forth or orbits along a fixed path. |
-| Dig stone | Crumbling stone cells. Each drop hitting a cell chips it; cells break after a set number of hits. |
-| Spinner | Rotating paddle/wheel that bats drops. |
-| Bounce pad / peg | Bouncy surfaces and Plinko pegs that scatter drops. |
-| Locked gate | Closed (solid) until its crystal switch receives X hits, then opens permanently. |
-| Conveyor | Belt that carries drops sideways. |
+| Gate row | A full-width row split into gate segments by stone posts. Every segment has an element colour and a multiplier, so every drop that falls through the row passes one gate. |
+| Moving gate | A gate sliding back and forth on a rail across an otherwise open row. |
+| Locked gate | A high-multiplier gate (×6 to ×20) that is solid while locked. Each drop that hits it counts down its lock; at zero it opens permanently. Locked gates sit where drops naturally land, so they are the big payoff of the level. |
+| Wall / ramp / divider | Static solid geometry that deflects and channels drops. |
+| Dig stone | Crumbling stone cells. Each drop touching a cell chips it; cells break after a set number of hits. |
+| Spinner | Rotating paddle that bats drops. |
+| Peg / bounce pad | Plinko pegs scatter drops; bounce pads fling them back up. |
 
 ## Enemies
 Each enemy has one fixed element, except the Prism Knight.
@@ -60,13 +63,21 @@ Each enemy has one fixed element, except the Prism Knight.
 | Prism Knight | Cycles Fire → Frost → Storm every 4 s | Medium | High | Late game |
 
 ## Progression
-15 levels in 3 acts of 5. Levels unlock sequentially; each act ends with a boss level.
+15 levels in 3 acts of 5. Levels unlock sequentially; each act ends with a boss level. Every mechanism is introduced in the first five levels, then levels mix them freely with growing multipliers and crowds.
 
-| Act | Levels | Board elements | Enemies | Multipliers | Boss |
-|---|---|---|---|---|---|
-| 1 | 1–5 | Classic, then moving gates | Imps, Golems, Wisps | x2–x3 | Level 5: giant Frost Golem |
-| 2 | 6–10 | Dig, spinners, locked gates | + Brutes, Wraiths | x3–x5 | Level 10: giant Magma Brute |
-| 3 | 11–15 | Conveyors, pegs, mixed boards | + Prism Knight | x5–x10 | Level 15: Thunder Ogre |
+| Level | Introduces |
+|---|---|
+| 1 | Gate rows, ramps, pegs |
+| 2 | Moving gates |
+| 3 | Dig stone |
+| 4 | Spinners |
+| 5 | Locked gate (boss: Giant Frost Golem) |
+
+| Act | Levels | Enemies | Multipliers | Boss |
+|---|---|---|---|---|
+| 1 | 1–5 | Imps, Golems, Wisps | x2–x3, locked x10 | Level 5: Giant Frost Golem |
+| 2 | 6–10 | + Brutes, Wraiths, Prism Knights | x2–x5, locked x6–x15 | Level 10: Giant Magma Brute |
+| 3 | 11–15 | All | x3–x10, locked x10–x20 | Level 15: Thunder Ogre |
 
 - Stars and unlocked levels are saved in localStorage.
 - No shop, currency, upgrades or meta-progression.

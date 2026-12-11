@@ -170,12 +170,13 @@ function openIntro(i) {
   paused = true;
   $("#intro-title").textContent = t("level", { n: i + 1 });
   $("#intro-tip").textContent = t("tips")[i];
-  const types = [...new Set(L.waves.map((w) => w[1]))];
-  $("#intro-enemies").innerHTML = types.map((ty) => {
+  const counts = {};
+  for (const [ty, n] of L.enemies) counts[ty] = (counts[ty] || 0) + n;
+  $("#intro-enemies").innerHTML = Object.keys(counts).map((ty) => {
     const d = ENEMIES[ty];
     const weakEl = d.el === "prism" ? null : Object.keys(BEATS).find((k) => BEATS[k] === d.el);
     const tag = d.el === "prism" ? t("shifting") : `<span class="el ${weakEl}">${t("weakTo", { el: t(weakEl) })}</span>`;
-    return `<div class="foe"><img src="img/${d.img}.png" alt="">${t(ty)}<span class="weak">${tag}</span>${d.shield ? `<span class="weak">${t("shield")}</span>` : ""}</div>`;
+    return `<div class="foe"><img src="img/${d.img}.png" alt=""><b class="cnt">×${counts[ty]}</b> ${t(ty)}<span class="weak">${tag}</span>${d.shield ? `<span class="weak">${t("shield")}</span>` : ""}</div>`;
   }).join("");
   $("#hud-level").textContent = t("level", { n: i + 1 });
   show("#screen-intro");
