@@ -28,6 +28,13 @@ for s in (-1, 1):
     prim("sphere", f"Eye{s}", p, (0.035 * H / 2.98, 0.02 * H / 2.98, 0.05 * H / 2.98), mat=eye, outline=0)
 '''
 
+WIZ_ORB = '''
+staff = next(o for o in objs if o.type == "MESH" and any(sl.material and sl.material.name.startswith("wizard_mat20") for sl in o.material_slots))
+mw = staff.matrix_world
+top = max((mw @ v.co for v in staff.data.vertices), key=lambda p: p.z)
+prim("sphere", "Orb", (top.x, top.y, top.z + 0.02 * HEIGHT), (0.032 * HEIGHT,) * 3, mat=toon("wiz_orb", "#7FE8FF", "#2FA8E0", emission=0.4), outline=0.004 * HEIGHT)
+'''
+
 # mats: material base name -> (colour, shade, emission) ; tex: (hue, sat, val) for atlas-textured models
 CONFIG = {
     "enemy_imp": dict(src="quaternius/46b52ba4-5d2a-4fc8-85cc-3e980f199141.glb", action="Walk", t=0.25, yaw=-50,
@@ -56,8 +63,10 @@ CONFIG = {
               "Gold": (PAL["gold"], "#C08020", 0.3), "Metal": ("#B8C0E0", "#6A7090", 0), "Wood": ("#5A3E2E", PAL["ink"], 0),
               "Eye_White": ("#FFF6A0", "#E0C040", 0.6), "Eye_Black": (PAL["ink"], "#120A1C", 0)}),
     "enemy_knight": dict(src="cand/enemyLarge.glb", action="Walk", t=0.25, yaw=-50, tex=(0.5, 0.0, 1.9)),
-    "wizard": dict(src="cand/wizQ1.glb", yaw=-40, tex=(0.5, 1.0, 1.0), drop_mats=["Atlas_Unlit"], drop_base=True,
-        post=WIZARD_POST),
+    "wizard": dict(src="cand/wizGrey.glb", yaw=20, elev=4, flip=True, post=WIZ_ORB,
+        mats={"mat22": ("#3D5BE8", "#22308E", 0), "mat21": ("#F6F1E8", "#B9B2C8", 0),
+              "mat6": ("#FFC9A0", "#D08870", 0), "mat20": ("#8A5A3A", "#4A2C20", 0),
+              "mat12": ("#FFE45C", "#FFB020", 2.0)}),
     "cauldron": dict(src="cand/cauldronQ.glb", yaw=0, elev=20,
         mats={"DarkMetal": ("#3A3550", "#1A1628", 0), "Stone": ("#7C86A6", "#4E5675", 0),
               "Orange": (PAL["gold"], "#C08020", 0.2), "Soup": ("#7CF0FF", "#30A0E0", 1.2)}),
@@ -215,3 +224,11 @@ c = (mn + mx) / 2
 lights()
 camera(target=c, elev=cfg.get("elev", 12), azim=0, ortho=max(mx.x - mn.x, mx.y - mn.y, mx.z - mn.z) * 1.08)
 result = {"path": render(NAME, 512, 512)}
+if cfg.get("flip"):
+    import numpy as np
+    im = bpy.data.images.load(result["path"], check_existing=False)
+    w, h = im.size
+    px = np.array(im.pixels[:]).reshape(h, w, 4)[:, ::-1, :]
+    im.pixels[:] = px.ravel()
+    im.filepath_raw = result["path"]; im.file_format = "PNG"; im.save()
+    bpy.data.images.remove(im)

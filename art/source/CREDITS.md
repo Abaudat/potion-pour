@@ -15,5 +15,6 @@
 | cand/cauldronQ.glb | Cauldron | Quaternius | CC0 | https://poly.pizza/m/QaWJOPa6Gt |
 | cand/potionQ1.glb | Potion Bottle (Flask) | Quaternius | CC0 | https://poly.pizza/m/WJxYta4Z96 |
 | cand/wizQ1.glb | Wizard (candidate) | Quaternius | CC0 | https://poly.pizza/m/tabnmuxQBl |
-| cand/wizGnome.glb | Wizard Gnome (candidate) | Polygonal Mind | CC0 | https://poly.pizza/m/dEuyzEgrF4 |
+
 | cand/wizAnim.glb | Animated Wizard (candidate) | Quaternius | CC-BY 3.0 | https://poly.pizza/m/kttbFvCl2C |
+| cand/wizGrey.glb | Grey Wizard (Wizard) | Emmett 'TawpShelf' Baber | CC-BY 3.0 | https://poly.pizza/m/bN9DnRavONC |
